@@ -1,0 +1,5 @@
+include README.md
+include CHARTER.md
+include requirements.txt
+include src/sitecustomize.py
+recursive-include src/lockenv *.py
