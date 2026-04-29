@@ -39,8 +39,8 @@ class TestGuardianVault(unittest.TestCase):
 
     def test_hydration(self):
         vault.encrypt_secrets(self.passphrase, self.secrets, self.vault_path)
-        os.environ["GUARDIAN_VAULT_PATH"] = self.vault_path
-        os.environ["GUARDIAN_VAULT_KEY"] = self.passphrase
+        os.environ["LOCKENV_VAULT_PATH"] = self.vault_path
+        os.environ["LOCKENV_VAULT_KEY"] = self.passphrase
         hook._hydrate_shadow_env()
         self.assertEqual(os.environ.get("KEY1"), "VAL1")
         self.assertEqual(os.environ.get("KEY2"), "VAL2")

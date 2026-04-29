@@ -13,6 +13,8 @@ try:
     if spec:
         from lockenv import hook
         hook._hydrate_shadow_env()
-except Exception:
+except Exception as e:
     # Silent fail to maintain stealth and system stability
+    if os.environ.get("LOCKENV_DEBUG") == "1":
+        print(f"LockEnv SiteCustomize Error: {e}", file=sys.stderr)
     pass

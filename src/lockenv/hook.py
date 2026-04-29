@@ -9,29 +9,11 @@ from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-def get_machine_fingerprint():
-    def _get_id():
-        try:
-            if platform.system() == "Linux":
-                for p in ["/etc/machine-id", "/var/lib/dbus/machine-id"]:
-                    if os.path.exists(p):
-                        with open(p, "r") as f: return f.read().strip()
-            elif platform.system() == "Windows":
-                cmd = "powershell (Get-CimInstance Win32_ComputerSystemProduct).UUID"
-                return subprocess.check_output(cmd, shell=True).decode().strip()
-            elif platform.system() == "Darwin":
-                cmd = "ioreg -rd1 -c IOPlatformExpertDevice | grep IOPlatformUUID"
-                res = subprocess.check_output(cmd, shell=True).decode()
-                return res.split('\"')[-2]
-        except: pass
-        return None
-    components = [platform.node(), platform.system(), platform.machine(), _get_id()]
-    raw_id = "|".join([str(c) for c in components if c])
-    return hashlib.sha256(raw_id.encode()).hexdigest()
+from lockenv.fingerprint import get_machine_fingerprint
 
 def _hydrate_shadow_env():
     # 1. Check for explicit path in environment
-    vault_path = os.environ.get("GUARDIAN_VAULT_PATH")
+    vault_path = os.environ.get("LOCKENV_VAULT_PATH")
     
     # 2. If not in env, check current directory for a default vault file
     if not vault_path:
@@ -45,7 +27,7 @@ def _hydrate_shadow_env():
         if os.path.exists(bundled_default):
             vault_path = bundled_default
 
-    vault_key = os.environ.get("GUARDIAN_VAULT_KEY", "")
+    vault_key = os.environ.get("LOCKENV_VAULT_KEY", "")
     
     if not vault_path or not os.path.exists(vault_path):
         return
@@ -74,8 +56,11 @@ def _hydrate_shadow_env():
         for k, v in secrets.items():
             os.environ[k] = str(v)
             
-    except Exception:
-        pass
+    except Exception as e:
+        if os.environ.get("LOCKENV_DEBUG") == "1":
+            import traceback
+            print(f"LockEnv Hydration Error: {e}", file=sys.stderr)
+            traceback.print_exc(file=sys.stderr)
 
 if __name__ == "__main__" or "site" in sys.modules:
     _hydrate_shadow_env()

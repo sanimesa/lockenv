@@ -10,12 +10,12 @@
     *   Environment hydration simulation.
 
 ## P1: Security Hardening
-3.  **Strict Key Enforcement:** Update `hook.py` to abort if `GUARDIAN_VAULT_KEY` is missing *unless* the vault header explicitly allows "unprotected" HW-only mode.
+3.  **Strict Key Enforcement:** Update `hook.py` to abort if `LOCKENV_VAULT_KEY` is missing *unless* the vault header explicitly allows "unprotected" HW-only mode.
 4.  **Vault Magic & Versioning:** Add a 4-byte magic header (`GPTH`) and a version byte to the vault format to prevent parsing junk and allow for future format upgrades.
 5.  **KDF Hardening:** Increase PBKDF2 iterations to 600,000 (OWASP recommendation) and add a `VAULT_VERSION` check to support migration to Argon2id in the next phase.
 
 ## P2: DX & Reliability
-6.  **Debug Mode:** Implement `GUARDIAN_DEBUG=1` to print errors to stderr during hydration instead of failing silently.
+6.  **Debug Mode:** Implement `LOCKENV_DEBUG=1` to print errors to stderr during hydration instead of failing silently.
 7.  **Modern Packaging:**
     *   Introduce `pyproject.toml`.
     *   Define a CLI entry point: `lockenv-vault` for the `vault.py` utility.
