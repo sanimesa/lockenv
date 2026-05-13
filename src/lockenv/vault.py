@@ -91,6 +91,7 @@ def main():
         print("  lockenv-vault update  <passphrase> <path> <json_secrets> [--hw-bind]")
         print("  lockenv-vault import  <passphrase> <path> <env_file_path> [--hw-bind]")
         print("  lockenv-vault decrypt <passphrase> <path>")
+        print("  lockenv-vault inspect <passphrase> <path>")
         sys.exit(1)
         
     action, pw, path = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -110,6 +111,14 @@ def main():
         print(f"Imported {count} secrets from {target} into {path}")
     elif action == "decrypt":
         print(decrypt_secrets(pw, path))
+    elif action == "inspect":
+        secrets = decrypt_secrets(pw, path)
+        print(f"Vault Path: {os.path.abspath(path)}")
+        print(f"Keys ({len(secrets)}):")
+        for key in sorted(secrets.keys()):
+            print(f"  - {key}")
+    else:
+        print(f"Unknown action: {action}")
 
 if __name__ == "__main__":
     main()
